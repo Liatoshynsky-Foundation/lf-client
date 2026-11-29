@@ -29,6 +29,9 @@ interface CopyLinkProps {
   children?: React.ReactNode;
 }
 
+const PLAIN_ELEMENTS = { wrapper: 'button', role: undefined, text: 'span' } as const;
+const RICH_ELEMENTS = { wrapper: 'div', role: 'button', text: 'div' } as const;
+
 function CopyLink({
   value,
   forceShowCopyIcon = false,
@@ -43,6 +46,8 @@ function CopyLink({
   children
 }: Readonly<CopyLinkProps>) {
   const { isMobile } = useBreakpoints();
+  const content = children ?? value;
+  const elements = children ? RICH_ELEMENTS : PLAIN_ELEMENTS;
   const [isCopied, setIsCopied] = useState(false);
 
   const t = useTranslations('common');
@@ -97,7 +102,7 @@ function CopyLink({
           data-testid="CopyLink--mobile"
           sx={[copyLinkStyles, ...sxToArray(sx), ...(disabled ? [getMobileDisabledStyles()] : [])]}
         >
-          {children ?? value}
+          {content}
         </Typography>
       );
     }
@@ -109,15 +114,15 @@ function CopyLink({
         data-testid="CopyLink--mobile"
         sx={[copyLinkStyles, ...sxToArray(sx), ...(disabled ? [getMobileDisabledStyles()] : [])]}
       >
-        {children ?? value}
+        {content}
       </Link>
     );
   }
 
   return (
     <Box
-      component={children ? 'div' : 'button'}
-      role={children ? 'button' : undefined}
+      component={elements.wrapper}
+      role={elements.role}
       onClick={handleCopy}
       onKeyDown={handleKeyDown}
       tabIndex={disabled ? -1 : 0}
@@ -125,13 +130,8 @@ function CopyLink({
       data-testid="CopyLink"
       sx={[styles.wrapper, copyLinkStyles, ...sxToArray(sx)]}
     >
-      <Typography
-        component={children ? 'div' : 'span'}
-        variant={variant}
-        data-testid="CopyLink-text"
-        sx={sxToArray(sx)}
-      >
-        {children ?? value}
+      <Typography component={elements.text} variant={variant} data-testid="CopyLink-text" sx={sxToArray(sx)}>
+        {content}
       </Typography>
       <TooltipCustom title={finalHint} isOpen={isCopied} showArrow>
         <Box sx={[styles.iconWrapper, ...sxToArray(iconSx)]} data-testid="CopyLink-iconWrapper">
