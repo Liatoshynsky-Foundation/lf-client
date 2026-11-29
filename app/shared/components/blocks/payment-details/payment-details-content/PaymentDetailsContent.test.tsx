@@ -3,14 +3,14 @@ import { render, screen } from '@testing-library/react';
 import type { JSONContent } from '@tiptap/react';
 import React from 'react';
 
-import PaymentDetailsContent from './PaymentDetailsContent';
+import PaymentDetailsContent, { toPlainText } from './PaymentDetailsContent';
 
 jest.mock('~/ds-components/copy-link/CopyLink', () => ({
   __esModule: true,
-  default: ({ value }: { value: string }) => (
-    <button type="button" data-testid="copy-link" data-copy-value={value}>
-      {value}
-    </button>
+  default: ({ value, children }: { value: string; children?: React.ReactNode }) => (
+    <div role="button" data-testid="copy-link" data-copy-value={value}>
+      {children ?? value}
+    </div>
   )
 }));
 
@@ -106,6 +106,40 @@ describe('PaymentDetailsContent', () => {
     expect(copyButtons[0]).toHaveAttribute('data-copy-value', 'UA2132');
   });
 
+  it('keeps value formatting and separates paragraphs in the copy value', () => {
+    render(
+      <PaymentDetailsContent
+        content={{
+          type: 'doc',
+          content: [
+            {
+              type: 'table',
+              content: [
+                {
+                  type: 'tableRow',
+                  content: [
+                    { type: 'tableHeader', content: [paragraph([text('Recipient')])] },
+                    {
+                      type: 'tableCell',
+                      content: [
+                        paragraph([text('Account name', [{ type: 'bold' }])]),
+                        paragraph([text('Account number', [{ type: 'italic' }])])
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }}
+      />
+    );
+
+    expect(screen.getByText('Account name').tagName).toBe('STRONG');
+    expect(screen.getByText('Account number').tagName).toBe('EM');
+    expect(screen.getByTestId('copy-link')).toHaveAttribute('data-copy-value', 'Account name\nAccount number');
+  });
+
   it('renders safe links and drops unsafe ones', () => {
     render(
       <PaymentDetailsContent
@@ -132,5 +166,24 @@ describe('PaymentDetailsContent', () => {
     );
 
     expect(screen.getByText('Fallback')).toBeInTheDocument();
+  });
+});
+
+describe('toPlainText', () => {
+  it('joins inline text inside a paragraph and separates block nodes with new lines', () => {
+    expect(
+      toPlainText({
+        type: 'tableCell',
+        content: [
+          paragraph([text('UA21 '), text('3223', [{ type: 'bold' }])]),
+          paragraph([]),
+          paragraph([text('  PBANUA2X  ')])
+        ]
+      })
+    ).toBe('UA21 3223\nPBANUA2X');
+  });
+
+  it('turns hard breaks into new lines', () => {
+    expect(toPlainText(paragraph([text('Line 1'), { type: 'hardBreak' }, text('Line 2')]))).toBe('Line 1\nLine 2');
   });
 });

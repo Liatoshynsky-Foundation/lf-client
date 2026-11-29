@@ -26,6 +26,7 @@ interface CopyLinkProps {
   sx?: SxProps<Theme>;
   iconSx?: SxProps<Theme>;
   forceShowCopyIcon?: boolean;
+  children?: React.ReactNode;
 }
 
 function CopyLink({
@@ -38,7 +39,8 @@ function CopyLink({
   hrefType,
   disabled = false,
   sx,
-  iconSx
+  iconSx,
+  children
 }: Readonly<CopyLinkProps>) {
   const { isMobile } = useBreakpoints();
   const [isCopied, setIsCopied] = useState(false);
@@ -95,7 +97,7 @@ function CopyLink({
           data-testid="CopyLink--mobile"
           sx={[copyLinkStyles, ...sxToArray(sx), ...(disabled ? [getMobileDisabledStyles()] : [])]}
         >
-          {value}
+          {children ?? value}
         </Typography>
       );
     }
@@ -107,14 +109,15 @@ function CopyLink({
         data-testid="CopyLink--mobile"
         sx={[copyLinkStyles, ...sxToArray(sx), ...(disabled ? [getMobileDisabledStyles()] : [])]}
       >
-        {value}
+        {children ?? value}
       </Link>
     );
   }
 
   return (
     <Box
-      component="button"
+      component={children ? 'div' : 'button'}
+      role={children ? 'button' : undefined}
       onClick={handleCopy}
       onKeyDown={handleKeyDown}
       tabIndex={disabled ? -1 : 0}
@@ -122,8 +125,13 @@ function CopyLink({
       data-testid="CopyLink"
       sx={[styles.wrapper, copyLinkStyles, ...sxToArray(sx)]}
     >
-      <Typography component="span" variant={variant} data-testid="CopyLink-text" sx={sxToArray(sx)}>
-        {value}
+      <Typography
+        component={children ? 'div' : 'span'}
+        variant={variant}
+        data-testid="CopyLink-text"
+        sx={sxToArray(sx)}
+      >
+        {children ?? value}
       </Typography>
       <TooltipCustom title={finalHint} isOpen={isCopied} showArrow>
         <Box sx={[styles.iconWrapper, ...sxToArray(iconSx)]} data-testid="CopyLink-iconWrapper">

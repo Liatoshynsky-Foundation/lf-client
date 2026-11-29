@@ -6,13 +6,27 @@ import CopyLink from '~/ds-components/copy-link/CopyLink';
 
 import { styles } from './PaymentDetailsContent.styles';
 
-import { extractTextFromTipTap } from '~/lib/utils/tiptapHelpers';
-
 type PaymentDetailsContentProps = Readonly<{
   content: JSONContent;
 }>;
 
 const SAFE_LINK_PATTERN = /^(https?:|mailto:|tel:)/i;
+
+const INLINE_PARENT_TYPES = new Set(['paragraph', 'heading']);
+
+export const toPlainText = (node: JSONContent): string => {
+  if (node.type === 'text') return node.text ?? '';
+  if (node.type === 'hardBreak') return '\n';
+
+  const parts = (node.content ?? []).map(toPlainText);
+
+  if (INLINE_PARENT_TYPES.has(node.type ?? '')) return parts.join('');
+
+  return parts
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join('\n');
+};
 
 const renderMarks = (text: string, marks: JSONContent['marks'] = []): React.ReactNode =>
   marks.reduce<React.ReactNode>((children, mark) => {
@@ -79,19 +93,21 @@ const renderNode = (node: JSONContent, path: string): React.ReactNode => {
         </Box>
       );
     case 'tableCell': {
-      const value = extractTextFromTipTap(node).trim();
+      const copyValue = toPlainText(node).trim();
 
       return (
         <Box component="td" sx={styles.value}>
-          {value ? (
+          {copyValue ? (
             <CopyLink
-              value={value}
+              value={copyValue}
               size="large"
               delay={2000}
               forceShowCopyIcon
               sx={styles.copyLink}
               iconSx={styles.copyIcon}
-            />
+            >
+              {renderChildren(node, path)}
+            </CopyLink>
           ) : null}
         </Box>
       );

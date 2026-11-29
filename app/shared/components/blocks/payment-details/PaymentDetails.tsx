@@ -11,11 +11,15 @@ import { usePaymentDetails } from '~/shared/hooks/use-payment-details/usePayment
 
 function PaymentDetails() {
   const { tabs } = usePaymentDetails();
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedTabId, setSelectedTabId] = useState<string | null>(null);
 
   if (tabs.length === 0) return null;
 
-  const activeTab = tabs[activeIndex] ?? tabs[0];
+  const activeIndex = Math.max(
+    tabs.findIndex((tab) => tab.id === selectedTabId),
+    0
+  );
+  const activeTab = tabs[activeIndex];
 
   return (
     <Box data-testid="PaymentDetails">
@@ -29,7 +33,7 @@ function PaymentDetails() {
               value={tab.id}
               key={tab.id}
               aria-pressed={index === activeIndex}
-              onClick={() => setActiveIndex(index)}
+              onClick={() => setSelectedTabId(tab.id)}
             >
               {tab.name}
             </Button>
