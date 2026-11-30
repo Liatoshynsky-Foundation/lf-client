@@ -7,6 +7,7 @@ export interface IPaymentDetailsDocument extends Document {
     content: Record<string, unknown>;
     order: number;
   }[];
+  pdfFile: { url: string } | null;
 }
 
 const paymentDetailsTabSchema = new Schema({
@@ -18,7 +19,8 @@ const paymentDetailsTabSchema = new Schema({
 const paymentDetailsSchema = new Schema<IPaymentDetailsDocument>(
   {
     slug: { type: String, required: true, unique: true },
-    tabs: { type: [paymentDetailsTabSchema], default: [] }
+    tabs: { type: [paymentDetailsTabSchema], default: [] },
+    pdfFile: { type: Schema.Types.Mixed, default: null }
   },
   { collection: 'paymentdetails', strict: false }
 );

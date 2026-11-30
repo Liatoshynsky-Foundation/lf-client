@@ -35,4 +35,10 @@ describe('PdfButton', () => {
     const link = screen.getByRole('link', { name: defaultProps.label });
     expect(link).toBeInTheDocument();
   });
+
+  it('sets the accessible label when it is provided', () => {
+    render(<PdfButton {...defaultProps} ariaLabel="View PDF, opens in a new tab" />);
+
+    expect(screen.getByRole('link', { name: 'View PDF, opens in a new tab' })).toBeInTheDocument();
+  });
 });

@@ -136,7 +136,9 @@
       }
     },
     "payment": {
-      "copyHint": "IBAN is copied"
+      "copyHint": "IBAN is copied",
+      "downloadPdf": "Download payment details (PDF)",
+      "downloadPdfAriaLabel": "Download payment details (PDF), opens in a new tab"
     },
     "faq": {
       "title": "Frequently Asked Questions:",

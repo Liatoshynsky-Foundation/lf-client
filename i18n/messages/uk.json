@@ -136,7 +136,9 @@
       }
     },
     "payment": {
-      "copyHint": "IBAN скопійовано"
+      "copyHint": "IBAN скопійовано",
+      "downloadPdf": "Завантажити реквізити (PDF)",
+      "downloadPdfAriaLabel": "Завантажити реквізити (PDF), відкриється в новій вкладці"
     },
     "faq": {
       "title": "Найпоширеніші запитання:",

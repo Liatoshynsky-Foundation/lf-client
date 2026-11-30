@@ -4,9 +4,10 @@ export type PdfButtonProps = {
   href: string;
   label: string;
   dataTestId?: string;
+  ariaLabel?: string;
 };
 
-const PdfButton = ({ href, label, dataTestId }: Readonly<PdfButtonProps>) => {
+const PdfButton = ({ href, label, dataTestId, ariaLabel }: Readonly<PdfButtonProps>) => {
   return (
     <Button
       variant="contained"
@@ -14,6 +15,7 @@ const PdfButton = ({ href, label, dataTestId }: Readonly<PdfButtonProps>) => {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={ariaLabel}
       data-testid={dataTestId}
     >
       {label}

@@ -1,12 +1,10 @@
 import { ApiRoutes } from '~/constants/routes/api-routes';
 
-import type { PaymentDetailsTabDTO } from '~/domain/dto/paymentDetails.dto';
+import type { PublicPaymentDetailsDTO } from '~/domain/dto/paymentDetails.dto';
 import { getFullUrl } from '~/lib/utils/getFullUrl';
 import { baseService } from '~/services/client/baseService';
 
-export type PaymentDetailsResponse = {
-  tabs: PaymentDetailsTabDTO[];
-};
+export type PaymentDetailsResponse = PublicPaymentDetailsDTO;
 
 export const paymentDetailsClientService = {
   async getPaymentDetails(): Promise<PaymentDetailsResponse> {

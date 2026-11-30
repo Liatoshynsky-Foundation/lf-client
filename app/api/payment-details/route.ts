@@ -4,7 +4,7 @@ import { createRequestContainer } from '~/di/container';
 
 export async function GET() {
   const paymentDetailsService = createRequestContainer().resolve('paymentDetailsService');
-  const tabs = await paymentDetailsService.getPublicTabs();
+  const paymentDetails = await paymentDetailsService.getPublicPaymentDetails();
 
-  return NextResponse.json({ tabs });
+  return NextResponse.json(paymentDetails);
 }

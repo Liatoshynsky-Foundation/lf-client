@@ -23,11 +23,13 @@ describe('usePaymentDetails', () => {
 
   it('returns the tabs from the api', async () => {
     const tabs = [{ id: 'tab-uah', name: 'UAH', content: { type: 'doc' }, order: 0 }];
-    (paymentDetailsClientService.getPaymentDetails as jest.Mock).mockResolvedValue({ tabs });
+    const pdfFile = { url: 'https://storage.example.com/payment-details.pdf' };
+    (paymentDetailsClientService.getPaymentDetails as jest.Mock).mockResolvedValue({ tabs, pdfFile });
 
     const { result } = renderHook(() => usePaymentDetails(), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.tabs).toEqual(tabs));
+    expect(result.current.pdfFile).toEqual(pdfFile);
     expect(result.current.isError).toBe(false);
   });
 
@@ -37,7 +39,9 @@ describe('usePaymentDetails', () => {
     const { result } = renderHook(() => usePaymentDetails(), { wrapper: createWrapper() });
 
     expect(result.current.tabs).toEqual([]);
+    expect(result.current.pdfFile).toBeNull();
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.tabs).toEqual([]);
+    expect(result.current.pdfFile).toBeNull();
   });
 });

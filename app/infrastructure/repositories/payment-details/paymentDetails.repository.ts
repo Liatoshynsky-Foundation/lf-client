@@ -9,7 +9,7 @@ const paymentDetailsRepository = {
     await dbConnect();
 
     return await PaymentDetailsModel.findOne({ slug: PAYMENT_DETAILS_SLUG })
-      .select('tabs')
+      .select('tabs pdfFile')
       .lean<RawPaymentDetailsDTO>();
   }
 };

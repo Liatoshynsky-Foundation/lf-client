@@ -46,5 +46,9 @@ export const styles = {
     mt: '48px',
     width: '100%',
     minWidth: 0
+  },
+
+  pdfButtonWrapper: {
+    mt: '32px'
   }
 };
