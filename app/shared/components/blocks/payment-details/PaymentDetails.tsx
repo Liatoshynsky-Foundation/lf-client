@@ -43,7 +43,7 @@ function PaymentDetails() {
       </Box>
 
       <Box sx={styles.paymentDetailsContainer} data-testid="PaymentDetails-content">
-        <PaymentDetailsContent content={activeTab.content} />
+        <PaymentDetailsContent key={activeTab.id} content={activeTab.content} />
       </Box>
     </Box>
   );
