@@ -2,7 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { ComponentType } from 'react';
 
 import Faq from './FAQ';
+import { faqItemKeys } from './FAQ.consts';
 
+import enMessages from '~/i18n/messages/en.json';
+import ukMessages from '~/i18n/messages/uk.json';
 import useBreakpoints from '~/shared/hooks/use-breakpoints/useBreakpoints';
 
 jest.mock('~/shared/hooks/use-breakpoints/useBreakpoints', () => jest.fn());
@@ -136,5 +139,30 @@ describe('FAQ component', () => {
     const emailLink = screen.getByText(mockFaqData.contacts.email).closest('a');
     expect(emailLink).not.toBeNull();
     expect(emailLink).toHaveAttribute('href', `mailto:${mockFaqData.contacts.email}`);
+  });
+
+  it('should render only the four FAQ items from the content document in order', () => {
+    render(<Faq data={mockFaqData} />);
+
+    const titles = screen.getAllByText(/^(Refund question|items\.\w+\.title)$/).map((element) => element.textContent);
+
+    expect(titles).toEqual([
+      'Refund question',
+      'items.usage.title',
+      'items.waysToDonate.title',
+      'items.cardSafety.title'
+    ]);
+  });
+});
+
+describe('FAQ translations', () => {
+  it.each([
+    ['uk', ukMessages],
+    ['en', enMessages]
+  ])('has a title for every FAQ item in %s', (_, messages) => {
+    const items = messages.supportUs.faq.items as Record<string, { title: string }>;
+
+    expect(Object.keys(items)).toEqual([...faqItemKeys]);
+    faqItemKeys.forEach((key) => expect(items[key].title).toBeTruthy());
   });
 });

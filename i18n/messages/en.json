@@ -151,7 +151,7 @@
         },
         "waysToDonate": {
           "title": "How can I make a charitable contribution?",
-          "intro": "You can support the Foundation in two convenient ways.",
+          "intro": "You can support the Foundation in two convenient ways, using whichever currency suits you best.",
           "bankTransfer": {
             "title": "<b>Bank Transfer (IBAN) via Online Banking</b>",
             "description": "You can make a direct transfer through your banking app (Privat24, monobank, etc.). We have bank accounts for receiving charitable contributions from Ukraine and abroad:",
@@ -173,38 +173,16 @@
         },
         "cardSafety": {
           "title": "Is it safe to enter my bank card details?",
-          "description": "Yes, it is completely safe. Our website does not collect, access or store your bank card details. When you click the ‘Support’ button, you are redirected to a secure payment page operated by WayForPay, a certified international payment service. Your data is protected using the highest security standards:",
+          "description": "Yes, it is completely safe. Our website does not collect, access or store your bank card details.",
+          "redirect": "When you click the ‘Support’ button, you are redirected to a secure payment page operated by WayForPay, a certified international payment service. Your data is protected using the highest security standards:",
           "standards": {
             "pci": "<b>International PCI DSS certification:</b> This is the highest security standard in the electronic payments industry, with compliance assessed annually by independent auditors. Visa and Mastercard also use this standard.",
             "encryption": "<b>Data encryption:</b> All transactions are protected by SSL/TLS encryption protocols, preventing unauthorised parties from intercepting your information.",
             "3d": "<b>3D Secure technology:</b> Each initial payment is verified using a one-time code in your banking app or via SMS."
           },
           "alternative": "<b>An alternative to entering card details:</b> If you prefer not to enter your card number manually, you can use Apple Pay or Google Pay instead. Your payment is then authorised using Face ID or your fingerprint, while your card details remain securely encrypted on your device."
-        },
-        "monthlySetup": {
-          "title": "How do I set up a monthly donation to the Liatoshynsky Foundation?",
-          "content": "The Liatoshynsky Foundation is a non-profit organisation supported in part by voluntary donations and contributions from patrons. All funds received are used to carry out the Foundation’s statutory activities. Information about the projects we undertake and raise funds for is published on our website and social media pages. By making a charitable contribution to a specific Foundation project, you agree that the funds may be reallocated and used for other projects. Charitable contributions are non-refundable."
-        },
-        "monthlyCancel": {
-          "title": "I have signed up for a monthly payment, but I want to cancel it. How do I do that?",
-          "content": "The Liatoshynsky Foundation is a non-profit organisation supported in part by voluntary donations and contributions from patrons. All funds received are used to carry out the Foundation’s statutory activities. Information about the projects we undertake and raise funds for is published on our website and social media pages. By making a charitable contribution to a specific Foundation project, you agree that the funds may be reallocated and used for other projects. Charitable contributions are non-refundable."
-        },
-        "monthlyChange": {
-          "title": "How can I change the amount of help or the bank card details for monthly support?",
-          "content": "The Liatoshynsky Foundation is a non-profit organisation supported in part by voluntary donations and contributions from patrons. All funds received are used to carry out the Foundation’s statutory activities. Information about the projects we undertake and raise funds for is published on our website and social media pages. By making a charitable contribution to a specific Foundation project, you agree that the funds may be reallocated and used for other projects. Charitable contributions are non-refundable."
-        },
-        "otherSupport": {
-          "title": "How can I help if I cannot make a contribution?",
-          "content": "There are many ways to support the Liatoshynsky Foundation beyond financial contributions. You can volunteer your time and skills, help spread awareness about our mission, or participate in our events and campaigns. Every form of support is valuable and appreciated."
-        },
-        "reports": {
-          "title": "Where can I view the report on the use of collected funds?",
-          "content": "You can view the report on the use of collected funds on our website under the \"Transparency\" section."
-        },
-        "partnership": {
-          "title": "How can I become a partner of the Liatoshynsky Foundation?",
-          "content": "The Liatoshynsky Foundation is a non-profit organisation supported in part by voluntary donations and contributions from patrons. All funds received are used to carry out the Foundation’s statutory activities. Information about the projects we undertake and raise funds for is published on our website and social media pages. By making a charitable contribution to a specific Foundation project, you agree that the funds may be reallocated and used for other projects. Charitable contributions are non-refundable."
         }
+        
       },
       "subtitle": {
         "question": "Haven’t found the answer you’re looking for?",
