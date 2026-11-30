@@ -133,8 +133,8 @@ describe('PaymentDetails', () => {
 
 describe('PaymentDetails pdf button translations', () => {
   it.each([
-    ['uk', ukMessages, 'Завантажити реквізити (PDF)'],
-    ['en', enMessages, 'Download payment details (PDF)']
+    ['uk', ukMessages, 'Реквізити фундації (PDF)'],
+    ['en', enMessages, 'Foundation Payment Details (PDF)']
   ])('has a localized label and a new tab hint in %s', (_, messages, label) => {
     const { downloadPdf, downloadPdfAriaLabel } = messages.supportUs.payment;
 
