@@ -428,4 +428,45 @@ describe('CopyLink', () => {
       expect(link).toHaveAttribute('href', 'tel:123456');
     });
   });
+
+  describe('Rich children', () => {
+    it('renders children instead of the value and still copies the plain value', async () => {
+      render(
+        <CopyLink value={'Account name\nAccount number'}>
+          <p>
+            <strong>Account name</strong>
+          </p>
+          <p>Account number</p>
+        </CopyLink>
+      );
+
+      const copyLink = screen.getByTestId('CopyLink');
+
+      expect(copyLink.tagName).toBe('DIV');
+      expect(copyLink).toHaveAttribute('role', 'button');
+      expect(screen.getByText('Account name').tagName).toBe('STRONG');
+
+      fireEvent.click(copyLink);
+
+      await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith('Account name\nAccount number'));
+    });
+
+    it('keeps rendering a native button without children', () => {
+      render(<CopyLink value="UA123" />);
+
+      expect(screen.getByTestId('CopyLink').tagName).toBe('BUTTON');
+    });
+
+    it('renders children on mobile without the copy icon', () => {
+      mockedUseBreakpoints.mockReturnValue({ isMobile: true });
+
+      render(
+        <CopyLink value="UA123">
+          <strong>UA123</strong>
+        </CopyLink>
+      );
+
+      expect(screen.getByTestId('CopyLink--mobile')).toContainHTML('<strong>UA123</strong>');
+    });
+  });
 });
