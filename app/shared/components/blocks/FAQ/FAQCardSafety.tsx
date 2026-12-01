@@ -10,6 +10,7 @@ export const CardSafety = () => {
   return (
     <>
       <Typography variant="customMedium18">{t('items.cardSafety.description')}</Typography>
+      <Typography variant="customMedium18">{t('items.cardSafety.redirect')}</Typography>
       <Box component="ul" sx={styles.nestedList}>
         {(['pci', 'encryption', '3d'] as const).map((standard) => (
           <Box component="li" key={standard}>
