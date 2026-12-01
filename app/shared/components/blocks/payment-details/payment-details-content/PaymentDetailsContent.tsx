@@ -2,9 +2,8 @@ import { Box, Typography } from '@mui/material';
 import type { JSONContent } from '@tiptap/react';
 import React from 'react';
 
-import CopyLink from '~/ds-components/copy-link/CopyLink';
-
 import { styles } from './PaymentDetailsContent.styles';
+import PaymentDetailsValue from './PaymentDetailsValue';
 
 type PaymentDetailsContentProps = Readonly<{
   content: JSONContent;
@@ -98,16 +97,7 @@ const renderNode = (node: JSONContent, path: string): React.ReactNode => {
       return (
         <Box component="td" sx={styles.value}>
           {copyValue ? (
-            <CopyLink
-              value={copyValue}
-              size="large"
-              delay={2000}
-              forceShowCopyIcon
-              sx={styles.copyLink}
-              iconSx={styles.copyIcon}
-            >
-              {renderChildren(node, path)}
-            </CopyLink>
+            <PaymentDetailsValue copyValue={copyValue}>{renderChildren(node, path)}</PaymentDetailsValue>
           ) : null}
         </Box>
       );

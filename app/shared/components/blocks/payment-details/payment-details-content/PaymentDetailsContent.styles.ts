@@ -77,5 +77,14 @@ export const styles = {
   copyIcon: {
     flexShrink: 0,
     mt: '4px'
+  },
+
+  selectableValue: {
+    color: 'text.primary',
+    overflowWrap: 'anywhere',
+    wordBreak: 'break-word',
+    userSelect: 'text',
+    WebkitUserSelect: 'text',
+    WebkitTouchCallout: 'default'
   }
 };
