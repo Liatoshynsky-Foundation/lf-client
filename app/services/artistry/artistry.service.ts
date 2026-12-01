@@ -153,13 +153,21 @@ export const createArtistryService = ({ compositionsRepo }: ArtistryServiceDeps)
 
     if (!opusDetails) return null;
 
+    let localizedDatesNote: string | null = null;
+
+    if (typeof opusDetails.datesNote === 'string') {
+      localizedDatesNote = opusDetails.datesNote;
+    } else if (opusDetails.datesNote) {
+      localizedDatesNote = opusDetails.datesNote[locale];
+    }
+
     return {
       _id: String(opusDetails._id),
       number: formatOpusNumber(opusDetails),
       name: opusDetails.name[locale],
       title: opusDetails.title[locale],
       year: mapYear(opusDetails),
-      datesNote: opusDetails.datesNote?.trim() || null,
+      datesNote: localizedDatesNote?.trim() || null,
       genre: pickGenre(opusDetails, opusDetails.compositions, locale),
       slug: opusDetails.slug,
       movements: mapMovements(opusDetails.parts ?? null, locale),
