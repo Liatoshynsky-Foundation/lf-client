@@ -396,6 +396,11 @@ gitGraph
 [![@Ann00012](https://avatars.githubusercontent.com/u/173189440?v=4&size=250)](https://github.com/Ann00012)
 <a href="https://github.com/yarl1k"><img src="https://avatars.githubusercontent.com/u/207349912?v=4" width="250" alt="@yarl1k"></a>
 
+#### Team UA-6022
+
+[![@Otchak1Vitalik](https://avatars.githubusercontent.com/u/72600419?v=4&size=250)](https://github.com/Otchak1Vitalik)
+[![@AndriyDubovichWork](https://avatars.githubusercontent.com/u/86286088?v=4&size=250)](https://github.com/AndriyDubovichWork)
+
 ### DevOps team
 
 [![@qwqw-333](https://avatars.githubusercontent.com/u/132368159?v=4&size=250)](https://github.com/qwqw-333)
