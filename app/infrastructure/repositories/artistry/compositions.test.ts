@@ -213,6 +213,14 @@ describe('compositionsRepository', () => {
       expect(mockOpus.aggregate).toHaveBeenCalled();
     });
 
+    it('should keep a published opus with empty localized datesNote in the catalog', async () => {
+      mockOpus.aggregate.mockReturnValue(mockAggregateChain([createMockOpusDoc({ datesNote: { uk: '', en: '' } })]));
+
+      const result = await compositionsRepository.getAllCompositions({});
+
+      expect(result).toHaveLength(1);
+    });
+
     it('should skip invalid opus items and return only valid ones', async () => {
       const validDoc = createMockOpusDoc();
       const invalidDoc = { _id: validMongoId };
