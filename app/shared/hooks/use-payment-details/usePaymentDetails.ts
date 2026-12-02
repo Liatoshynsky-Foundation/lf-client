@@ -12,6 +12,7 @@ export function usePaymentDetails() {
 
   return {
     tabs: data?.tabs ?? EMPTY_TABS,
+    pdfFile: data?.pdfFile ?? null,
     isLoading,
     isError
   } as const;

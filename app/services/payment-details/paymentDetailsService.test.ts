@@ -129,3 +129,58 @@ describe('paymentDetailsService.getPublicTabs', () => {
     expect(logger.error).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('paymentDetailsService.getPublicPaymentDetails', () => {
+  const PDF_URL = 'https://storage.example.com/payment-details.pdf';
+  const tabs = [{ _id: 'tab-uah', name: 'UAH', content: textDoc('UAH'), order: 0 }];
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('returns the public tabs together with the pdf url only', async () => {
+    const service = createService(
+      jest.fn().mockResolvedValue({
+        tabs,
+        pdfFile: { filename: 'details.pdf', url: PDF_URL, mimeType: 'application/pdf', sizeBytes: 100 }
+      })
+    );
+
+    await expect(service.getPublicPaymentDetails()).resolves.toEqual({
+      tabs: [{ id: 'tab-uah', name: 'UAH', content: textDoc('UAH'), order: 0 }],
+      pdfFile: { url: PDF_URL }
+    });
+  });
+
+  it('returns the pdf file even when there are no public tabs', async () => {
+    const service = createService(jest.fn().mockResolvedValue({ tabs: [], pdfFile: { url: PDF_URL } }));
+
+    await expect(service.getPublicPaymentDetails()).resolves.toEqual({ tabs: [], pdfFile: { url: PDF_URL } });
+  });
+
+  it.each([
+    ['detached', null],
+    ['missing', undefined],
+    ['without url', { filename: 'details.pdf' }],
+    ['with an empty url', { url: '  ' }],
+    ['with a relative url', { url: '/uploads/details.pdf' }],
+    ['with an unsafe url', { url: 'javascript:alert(1)' }]
+  ])('returns a null pdf file when it is %s', async (_, pdfFile) => {
+    const service = createService(jest.fn().mockResolvedValue({ tabs, pdfFile }));
+
+    const result = await service.getPublicPaymentDetails();
+
+    expect(result.pdfFile).toBeNull();
+  });
+
+  it('returns empty payment details when the record is missing', async () => {
+    const service = createService(jest.fn().mockResolvedValue(null));
+
+    await expect(service.getPublicPaymentDetails()).resolves.toEqual({ tabs: [], pdfFile: null });
+  });
+
+  it('returns empty payment details and logs an error when the repository fails', async () => {
+    const service = createService(jest.fn().mockRejectedValue(new Error('db error')));
+
+    await expect(service.getPublicPaymentDetails()).resolves.toEqual({ tabs: [], pdfFile: null });
+    expect(logger.error).toHaveBeenCalledTimes(1);
+  });
+});

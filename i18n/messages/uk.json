@@ -136,7 +136,9 @@
       }
     },
     "payment": {
-      "copyHint": "IBAN скопійовано"
+      "copyHint": "IBAN скопійовано",
+      "downloadPdf": "Реквізити фундації (PDF)",
+      "downloadPdfAriaLabel": "Реквізити фундації (PDF), відкриється в новій вкладці"
     },
     "faq": {
       "title": "Найпоширеніші запитання:",

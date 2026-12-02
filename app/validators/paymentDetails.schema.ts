@@ -14,3 +14,13 @@ export const paymentDetailsTabSchema = z
     content: content as JSONContent,
     order
   }));
+
+export const paymentDetailsPdfFileSchema = z
+  .object({
+    url: z
+      .string()
+      .trim()
+      .url()
+      .refine((url) => /^https?:\/\//i.test(url))
+  })
+  .transform(({ url }) => ({ url }));
