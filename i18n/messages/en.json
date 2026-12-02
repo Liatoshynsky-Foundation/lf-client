@@ -184,7 +184,6 @@
           },
           "alternative": "<b>An alternative to entering card details:</b> If you prefer not to enter your card number manually, you can use Apple Pay or Google Pay instead. Your payment is then authorised using Face ID or your fingerprint, while your card details remain securely encrypted on your device."
         }
-        
       },
       "subtitle": {
         "question": "Haven’t found the answer you’re looking for?",
@@ -283,11 +282,11 @@
     "documents": {
       "name": "All files",
       "columns": {
-        "cipher": "Code",
-        "name": "File name",
+        "cipher": "Reference Code",
+        "name": "File Title",
         "date": "Dates",
-        "sheets": "Sheet",
-        "content": "Composition and Content of Documents"
+        "sheets": "Folios",
+        "content": "Scope and Content"
       },
       "buttons": {
         "view": "View PDF",
