@@ -91,6 +91,24 @@ describe('foundationInfoRepository', () => {
 
       expect(result).toEqual(mockContactData);
     });
+
+    it('should skip a social link without a protocol and keep the rest of the contact record', async () => {
+      const validLink = { platform: 'Facebook', link: 'https://example.com/valid', icon: 'facebook.svg' };
+      const linkWithoutProtocol = { platform: 'Instagram', link: 'example.com/social', icon: 'instagram.svg' };
+
+      (ContactInfo.findOne as jest.Mock).mockReturnValue(
+        mockSelect({ ...mockContactData, socialLinks: [validLink, linkWithoutProtocol] })
+      );
+
+      const result = await foundationInfoRepository.getContactInfo();
+
+      expect(result).toEqual({
+        email: mockContactData.email,
+        phone: mockContactData.phone,
+        address: mockContactData.address,
+        socialLinks: [validLink]
+      });
+    });
   });
 
   describe('getBrandingInfo', () => {

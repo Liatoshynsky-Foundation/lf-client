@@ -19,6 +19,21 @@ const optionalTranslatedContactFieldSchema = z.preprocess(
     .optional()
 );
 
+const HTTP_URL_PATTERN = /^https?:\/\//i;
+
+export const socialLinkSchema = z.object({
+  platform: z.string(),
+  link: z
+    .string()
+    .trim()
+    .url()
+    .refine((link) => HTTP_URL_PATTERN.test(link)),
+  icon: z.string()
+});
+
+const keepValidSocialLinks = (value: unknown) =>
+  Array.isArray(value) ? value.filter((link) => socialLinkSchema.safeParse(link).success) : value;
+
 export const brandingInfoSchema = z.object({
   foundationName: optionalTranslatedContactFieldSchema,
   supportButtonLink: hrefSchema.optional()
@@ -28,15 +43,7 @@ export const contactInfoSchema = z.object({
   email: optionalEmailSchema,
   phone: optionalContactStringSchema,
   address: optionalTranslatedContactFieldSchema,
-  socialLinks: z
-    .array(
-      z.object({
-        platform: z.string(),
-        link: z.string().url(),
-        icon: z.string()
-      })
-    )
-    .optional()
+  socialLinks: z.preprocess(keepValidSocialLinks, z.array(socialLinkSchema).optional())
 });
 
 export const publicInfoSchema = z.object({
