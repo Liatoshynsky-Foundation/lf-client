@@ -30,9 +30,10 @@ jest.mock('~/shared/hooks/use-composition-playback/useCompositionPlayback', () =
   useCompositionPlayback: jest.fn()
 }));
 
+let mockLocale = 'en';
 jest.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
-  useLocale: () => 'en'
+  useLocale: () => mockLocale
 }));
 
 export const mockRouterPush = jest.fn();
@@ -441,6 +442,7 @@ describe('MusicTableCells', () => {
 
     beforeEach(() => {
       jest.clearAllMocks();
+      mockLocale = 'en';
     });
 
     it('should render group actions cell correctly via wrapper function', () => {
@@ -486,11 +488,37 @@ describe('MusicTableCells', () => {
 
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: 'copyLink' }));
-      expect(mockWriteText).toHaveBeenCalledWith(expect.stringContaining('/en/artistry/opus-123'));
+      expect(mockWriteText).toHaveBeenCalledWith(`${window.location.origin}/en/artistry/poem`);
 
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: 'viewDetails' }));
-      expect(mockRouterPush).toHaveBeenCalledWith('/artistry/opus-123');
+      expect(mockRouterPush).toHaveBeenCalledWith('/artistry/poem');
+    });
+
+    it.each([
+      ['uk', '/uk/artistry/simfoniya-4'],
+      ['en', '/en/artistry/simfoniya-4']
+    ])('should copy the full public opus url by slug on the %s page', (locale, path) => {
+      mockLocale = locale;
+      render(<GroupActionsCell items={[{ ...mockMusic, opusId: 'opus-123', slug: 'simfoniya-4' }]} />);
+
+      fireEvent.click(screen.getByTestId('Artistry-opusOverflowMenuButton'));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'copyLink' }));
+
+      expect(mockWriteText).toHaveBeenCalledWith(`${window.location.origin}${path}`);
+      expect(mockWriteText).not.toHaveBeenCalledWith(expect.stringContaining('opus-123'));
+    });
+
+    it('should disable copy link and view details when the opus slug is unavailable', () => {
+      render(<GroupActionsCell items={[{ ...mockMusic, opusId: 'opus-123', slug: '' }]} />);
+
+      fireEvent.click(screen.getByTestId('Artistry-opusOverflowMenuButton'));
+
+      expect(screen.getByRole('menuitem', { name: 'copyLink' })).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByRole('menuitem', { name: 'viewDetails' })).toHaveAttribute('aria-disabled', 'true');
+
+      fireEvent.click(screen.getByRole('menuitem', { name: 'copyLink' }));
+      expect(mockWriteText).not.toHaveBeenCalled();
     });
 
     it('should gracefully handle disabled states when data is missing', () => {

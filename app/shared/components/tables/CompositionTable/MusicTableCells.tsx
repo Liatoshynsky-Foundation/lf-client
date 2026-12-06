@@ -244,7 +244,7 @@ export const GroupActionsCell = ({ items }: GroupActionsProps) => {
   const locale = useLocale();
   const router = useRouter();
 
-  const opusId = items[0]?.opusId;
+  const opusSlug = items[0]?.slug;
 
   const playableItem = items.find((item) => item.audioAvailable && (item.audios?.length ?? 0) > 0);
   const { canPlay, isCurrentTrack, isPlaying, handlePlayClick } = useCompositionPlayback(playableItem ?? items[0]);
@@ -257,10 +257,16 @@ export const GroupActionsCell = ({ items }: GroupActionsProps) => {
   };
 
   const handleViewDetailsClick = () => {
-    if (opusId) router.push(getDynamicRoute.opus(opusId));
+    if (opusSlug) router.push(getDynamicRoute.opus(opusSlug));
   };
 
-  const shareUrl = opusId ? `${window.location.origin}/${locale}${getDynamicRoute.opus(opusId)}` : '';
+  const handleCopyLinkClick = async () => {
+    if (!opusSlug) return;
+
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/${locale}${getDynamicRoute.opus(opusSlug)}`);
+    } catch {}
+  };
 
   const menuItems: OverflowMenuItemConfig[] = [
     {
@@ -291,19 +297,15 @@ export const GroupActionsCell = ({ items }: GroupActionsProps) => {
       id: 'share',
       label: t('copyLink'),
       icon: <Svg Component={ShareIcon} alt={t('copyLink')} width="24px" height="24px" stroke={'blue.800'} />,
-      disabled: !opusId,
+      disabled: !opusSlug,
       labelSx: menuLabelItemSx,
-      onClick: async () => {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-        } catch {}
-      }
+      onClick: handleCopyLinkClick
     },
     {
       id: 'details',
       label: t('viewDetails'),
       icon: <Svg Component={ArrowRightIcon} alt={t('viewDetails')} width="24px" height="24px" stroke={'blue.800'} />,
-      disabled: !opusId,
+      disabled: !opusSlug,
       labelSx: menuLabelItemSx,
       onClick: handleViewDetailsClick
     }
