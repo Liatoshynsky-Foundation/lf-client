@@ -76,7 +76,7 @@ export default async function Footer() {
 
         {socialLinks.length > 0 && (
           <Box sx={styles.socialWrapper} data-testid="Footer-socialMediaContainer">
-            <FooterSocialMedia media={socialLinks} />
+            <FooterSocialMedia media={socialLinks} containerSx={{ justifyContent: 'flex-end' }} />
           </Box>
         )}
 

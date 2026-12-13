@@ -94,6 +94,7 @@ export const styles = {
       md: '0px'
     },
     display: 'flex',
+    justifyContent: 'flex-end',
     justifySelf: { md: 'end' },
     alignItems: { md: 'end' },
     gridColumn: {
