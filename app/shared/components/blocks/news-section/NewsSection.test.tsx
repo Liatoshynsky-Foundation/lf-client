@@ -8,7 +8,7 @@ import { TipTapNodeTypes } from '~/types/enums/common.enums';
 import { TipTapDoc } from '~/types/types/tiptap.types';
 
 import { createRequestContainer } from '~/di/container';
-import { formatIsoDateToDdMmYy } from '~/lib/utils/parseIsoDate';
+import { formatPublicationDate } from '~/lib/utils/parseIsoDate';
 import { ROUTES } from '~/shared/components/constants/routes';
 
 jest.mock('next-intl/server', () => ({
@@ -50,7 +50,7 @@ jest.mock('~/ds-components/empty-state/EmptyState', () => {
 });
 
 jest.mock('~/lib/utils/parseIsoDate', () => ({
-  formatIsoDateToDdMmYy: jest.fn()
+  formatPublicationDate: jest.fn()
 }));
 
 const mockTipTapContent: TipTapDoc = {
@@ -84,7 +84,7 @@ const mockProps = {
 
 describe('NewsSection Component Full Coverage', () => {
   const mockedCreateContainer = jest.mocked(createRequestContainer);
-  const mockedFormatDate = jest.mocked(formatIsoDateToDdMmYy);
+  const mockedFormatDate = jest.mocked(formatPublicationDate);
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -122,7 +122,7 @@ describe('NewsSection Component Full Coverage', () => {
     expect(screen.getByText(/НоВиНи ФунДаЦІЇ/i)).toBeInTheDocument();
   });
 
-  it('should cover fallback when formatIsoDateToDdMmYy returns null (line 52 coverage)', async () => {
+  it('should cover fallback when formatPublicationDate returns null (line 52 coverage)', async () => {
     mockedFormatDate.mockReturnValue(null as any);
 
     setupMockContainer([{ ...baseNews, _id: 'fallback-id' }]);

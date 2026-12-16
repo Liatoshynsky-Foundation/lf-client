@@ -24,9 +24,9 @@ jest.mock('~/shared/hooks/use-pagination/usePagination', () => ({
 }));
 
 jest.mock('../base-card/BaseCard', () => {
-  return function DummyBaseCard({ title, href }: any) {
+  return function DummyBaseCard({ title, href, publicationDate }: any) {
     return (
-      <div data-testid="base-card" data-href={href}>
+      <div data-testid="base-card" data-href={href} data-publication-date={publicationDate}>
         {title}
       </div>
     );
@@ -49,7 +49,7 @@ const mockData = [
     title: 'News 1',
     description: 'Desc 1',
     coverImage: { src: 'img1.jpg' },
-    publishedAt: '2023-01-01T00:00:00.000Z'
+    publishedAt: '2026-12-09T22:00:00.000Z'
   },
   {
     _id: '2',
@@ -92,6 +92,7 @@ describe('MediaList Component', () => {
     const cards = screen.getAllByTestId('base-card');
     expect(cards).toHaveLength(2);
     expect(cards[0]).toHaveTextContent('News 1');
+    expect(cards[0]).toHaveAttribute('data-publication-date', '10.12.26');
     expect(cards[0]).toHaveAttribute('data-href', `/uk${getDynamicRoute.newsItem('1')}`);
   });
 

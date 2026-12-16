@@ -72,7 +72,7 @@ describe('EventItem', () => {
   };
 
   it('renders main content for an active event with a date range', () => {
-    render(<EventItem {...baseProps} />);
+    render(<EventItem {...baseProps} publishedAt="2026-12-09T22:00:00.000Z" />);
 
     expect(screen.getByTestId('EventItem-root')).toBeInTheDocument();
 
@@ -83,7 +83,7 @@ describe('EventItem', () => {
       })
     ).toBeInTheDocument();
 
-    expect(screen.getByTestId('EventItem-publishedAt')).toHaveTextContent('Опубліковано: 15.01.26');
+    expect(screen.getByTestId('EventItem-publishedAt')).toHaveTextContent('Опубліковано: 10.12.26');
 
     expect(screen.getByText(baseProps.description)).toBeInTheDocument();
     expect(screen.getByAltText(baseProps.image.alt)).toBeInTheDocument();
@@ -258,7 +258,7 @@ describe('EventItem', () => {
     expectNoStatusOrDates(dateBlock);
   });
 
-  it('falls back to raw publishedAt string when formatIsoDateToDdMmYy returns null', () => {
+  it('falls back to raw publishedAt string when formatPublicationDate returns null', () => {
     const props: EventItemProps = { ...baseProps, publishedAt: 'invalid-date-string' };
 
     render(<EventItem {...props} />);

@@ -10,7 +10,7 @@ import { styles } from './NewsSection.styles';
 import { TipTapDoc } from '~/types/types/tiptap.types';
 
 import { createRequestContainer } from '~/di/container';
-import { formatIsoDateToDdMmYy } from '~/lib/utils/parseIsoDate';
+import { formatPublicationDate } from '~/lib/utils/parseIsoDate';
 import ButtonContentBlock from '~/shared/components/blocks/terms-of-use/terms-content/button-content-block/ButtonContentBlock';
 import { ContentSlider } from '~/shared/components/content-slider/ContentSlider';
 
@@ -60,7 +60,7 @@ const NewsSection: React.FC<Props> = async ({
   }
 
   const newsCards = newsList.map((news) => {
-    const formattedDate = news.publishedAt ? (formatIsoDateToDdMmYy(news.publishedAt) ?? '') : '';
+    const formattedDate = formatPublicationDate(news.publishedAt) ?? '';
     const hasImage = Boolean(news.coverImage?.src);
 
     return {

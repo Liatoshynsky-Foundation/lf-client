@@ -7,7 +7,6 @@ import type { ArticleDetailProps } from '~/components/blocks/article-detail/Arti
 import NewsDetailPage, { generateMetadata } from './page';
 
 import { createSeoMeta } from '~/lib/utils/createSeoMeta';
-import { formatIsoDateToDdMmYy } from '~/lib/utils/parseIsoDate';
 
 const mockGetNewsBySlug = jest.fn();
 
@@ -38,10 +37,6 @@ jest.mock('~/lib/utils/createSeoMeta', () => ({
   createSeoMeta: jest.fn((config) => config)
 }));
 
-jest.mock('~/lib/utils/parseIsoDate', () => ({
-  formatIsoDateToDdMmYy: jest.fn()
-}));
-
 jest.mock('~/components/blocks/article-detail/ArticleDetail', () => ({
   ArticleDetail: (props: ArticleDetailProps) => {
     capturedArticleDetailProps = props;
@@ -53,7 +48,6 @@ jest.mock('~/components/blocks/article-detail/ArticleDetail', () => ({
 const mockedDraftMode = draftMode as jest.Mock;
 const mockedNotFound = notFound as unknown as jest.Mock;
 const mockedCreateSeoMeta = createSeoMeta as unknown as jest.Mock;
-const mockedFormatDate = formatIsoDateToDdMmYy as jest.Mock;
 
 const mockNews = {
   title: 'Тестова новина',
@@ -61,7 +55,7 @@ const mockNews = {
   keywords: 'новина',
   allowIndexation: false,
   coverImage: { src: 'https://example.com/image.jpg', alt: 'Test' },
-  publishedAt: '2024-05-01T00:00:00.000Z',
+  publishedAt: '2026-12-09T22:00:00.000Z',
   content: {
     content: {
       blocks: [
@@ -142,7 +136,6 @@ describe('NewsDetailPage', () => {
   beforeEach(() => {
     mockGetNewsBySlug.mockReset();
     mockedNotFound.mockClear();
-    mockedFormatDate.mockReset();
     mockedDraftMode.mockResolvedValue({ isEnabled: false });
     capturedArticleDetailProps = undefined;
     articleDetailCallCount = 0;
@@ -153,7 +146,6 @@ describe('NewsDetailPage', () => {
 
   it('renders ArticleDetail with correct props when news is found', async () => {
     mockGetNewsBySlug.mockResolvedValue(mockNews);
-    mockedFormatDate.mockReturnValue('01.05.24');
 
     const jsx = await NewsDetailPage({
       params: Promise.resolve({ lang: 'uk', slug: 'test-slug' })
@@ -168,7 +160,7 @@ describe('NewsDetailPage', () => {
     const props = capturedArticleDetailProps!;
     expect(props.lang).toBe('uk');
     expect(props.title).toBe(mockNews.title);
-    expect(props.date).toBe('01.05.24');
+    expect(props.date).toBe('10.12.26');
     expect(props.blocks).toEqual(mockNews.content.content.blocks);
   });
 
@@ -185,7 +177,6 @@ describe('NewsDetailPage', () => {
 
   it('passes empty blocks array when content.blocks is missing', async () => {
     mockGetNewsBySlug.mockResolvedValue({ ...mockNews, content: {} });
-    mockedFormatDate.mockReturnValue('01.05.24');
 
     const jsx = await NewsDetailPage({
       params: Promise.resolve({ lang: 'uk', slug: 'test-slug' })
@@ -198,7 +189,6 @@ describe('NewsDetailPage', () => {
 
   it('passes empty string as date when publishedAt is null', async () => {
     mockGetNewsBySlug.mockResolvedValue({ ...mockNews, publishedAt: null });
-    mockedFormatDate.mockReturnValue(null);
 
     const jsx = await NewsDetailPage({
       params: Promise.resolve({ lang: 'uk', slug: 'test-slug' })
@@ -207,7 +197,6 @@ describe('NewsDetailPage', () => {
     render(jsx);
 
     expect(capturedArticleDetailProps!.date).toBe('');
-    expect(mockedFormatDate).not.toHaveBeenCalled();
   });
 
   it('uses route lang when fetching news, regardless of request locale', async () => {
@@ -215,7 +204,6 @@ describe('NewsDetailPage', () => {
     (getLocale as jest.Mock).mockResolvedValue('uk');
 
     mockGetNewsBySlug.mockResolvedValue(mockNews);
-    mockedFormatDate.mockReturnValue('01.05.24');
 
     await NewsDetailPage({
       params: Promise.resolve({ lang: 'en', slug: 'test-slug' })
@@ -227,7 +215,6 @@ describe('NewsDetailPage', () => {
   it('passes includeUnpublished=true when draftMode is enabled for admin preview', async () => {
     mockedDraftMode.mockResolvedValue({ isEnabled: true });
     mockGetNewsBySlug.mockResolvedValue(mockNews);
-    mockedFormatDate.mockReturnValue('27.11.26');
 
     const jsx = await NewsDetailPage({
       params: Promise.resolve({ lang: 'uk', slug: 'hidden-slug' })

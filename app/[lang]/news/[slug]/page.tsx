@@ -9,7 +9,7 @@ import type { BlockNoteBlock } from '~/components/blocks/article-detail/BlockNot
 
 import { createRequestContainer } from '~/di/container';
 import { createSeoMeta } from '~/lib/utils/createSeoMeta';
-import { formatIsoDateToDdMmYy } from '~/lib/utils/parseIsoDate';
+import { formatPublicationDate } from '~/lib/utils/parseIsoDate';
 
 type NewsDetailPageParams = { lang: Locale; slug: string };
 type NewsDetailPageProps = { params: Promise<NewsDetailPageParams> };
@@ -56,7 +56,7 @@ export default async function NewsDetailPage({ params }: Readonly<NewsDetailPage
   if (!news) notFound();
 
   const t = await getTranslations('news');
-  const displayDate = news.publishedAt ? (formatIsoDateToDdMmYy(news.publishedAt) ?? '') : '';
+  const displayDate = formatPublicationDate(news.publishedAt) ?? '';
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const blocks = ((news.content as any)?.content?.blocks ?? []) as BlockNoteBlock[];
 
