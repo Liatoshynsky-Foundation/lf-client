@@ -7,7 +7,7 @@ import BaseCard, { Variant } from '../base-card/BaseCard';
 import Pagination from '../pagination/Pagination';
 import { styles } from './MediaList.styles';
 
-import { formatIsoDateToDdMmYy } from '~/lib/utils/parseIsoDate';
+import { formatIsoDateToDdMmYy, formatPublicationDate } from '~/lib/utils/parseIsoDate';
 import { newsPressCardItem } from '~/shared/components/blocks/media-center/MediaCenter';
 import useBreakpoints from '~/shared/hooks/use-breakpoints/useBreakpoints';
 import { usePagination } from '~/shared/hooks/use-pagination/usePagination';
@@ -33,6 +33,7 @@ function MediaList({ mediaData, itemsPerPage = 9, variant, dataTestId }: Readonl
 
   const t = useTranslations('common');
   const locale = useLocale();
+  const formatDate = variant === 'news' ? formatPublicationDate : formatIsoDateToDdMmYy;
 
   useLayoutEffect(() => {
     if (!shouldScrollRef.current) return;
@@ -75,7 +76,7 @@ function MediaList({ mediaData, itemsPerPage = 9, variant, dataTestId }: Readonl
               title={newsItem.title}
               alt={newsItem.coverImage.alt ?? newsItem.title}
               publicationDate={
-                formatIsoDateToDdMmYy(
+                formatDate(
                   newsItem.publishedAt instanceof Date ? newsItem.publishedAt.toISOString() : newsItem.publishedAt
                 ) ?? ''
               }

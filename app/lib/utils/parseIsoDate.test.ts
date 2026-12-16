@@ -1,4 +1,4 @@
-import { formatIsoDateToDdMmYy, parseIsoDate } from './parseIsoDate';
+import { formatIsoDateToDdMmYy, formatPublicationDate, parseIsoDate } from './parseIsoDate';
 
 describe('parseIsoDate', () => {
   it('returns day, month, year for a plain ISO date', () => {
@@ -104,5 +104,20 @@ describe('formatIsoDateToDdMmYy', () => {
 
   it('formats YYYY-MM as the first day of that month', () => {
     expect(formatIsoDateToDdMmYy('2025-02')).toBe('01.02.25');
+  });
+});
+
+describe('formatPublicationDate', () => {
+  it.each([
+    ['2026-12-09T22:00:00.000Z', '10.12.26'],
+    ['2026-07-09T21:00:00.000Z', '10.07.26'],
+    ['2026-12-10T00:00:00.000Z', '10.12.26'],
+    ['2026-12-10', '10.12.26']
+  ])('formats %s as the publication date in Kyiv', (input, expected) => {
+    expect(formatPublicationDate(input)).toBe(expected);
+  });
+
+  it.each([null, undefined, ' ', 'not-a-date'])('returns null for %s', (input) => {
+    expect(formatPublicationDate(input)).toBeNull();
   });
 });

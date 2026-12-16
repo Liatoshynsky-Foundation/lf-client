@@ -13,7 +13,7 @@ import { styles } from './page.styles';
 
 import { createRequestContainer } from '~/di/container';
 import { createSeoMeta } from '~/lib/utils/createSeoMeta';
-import { formatIsoDateToDdMmYy, parseIsoDate } from '~/lib/utils/parseIsoDate';
+import { formatIsoDateToDdMmYy, formatPublicationDate, parseIsoDate } from '~/lib/utils/parseIsoDate';
 
 type EventDetailPageParams = { lang: Locale; slug: string };
 type EventDetailPageProps = { params: Promise<EventDetailPageParams> };
@@ -137,7 +137,7 @@ export default async function EventDetailPage({ params }: Readonly<EventDetailPa
   const blocks = (event.content as ApiContentResponse)?.content?.blocks ?? [];
 
   const t = await getTranslations('events');
-  const displayDate = event.publishedAt ? (formatIsoDateToDdMmYy(event.publishedAt) ?? '') : '';
+  const displayDate = formatPublicationDate(event.publishedAt) ?? '';
   const registerUrl = event.ticketUrl ?? event.eventLink ?? null;
 
   const registrationBlock =

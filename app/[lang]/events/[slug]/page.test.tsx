@@ -38,6 +38,7 @@ jest.mock('~/lib/utils/createSeoMeta', () => ({
 }));
 
 jest.mock('~/lib/utils/parseIsoDate', () => ({
+  ...jest.requireActual('~/lib/utils/parseIsoDate'),
   formatIsoDateToDdMmYy: jest.fn(),
   parseIsoDate: jest.fn()
 }));
@@ -65,7 +66,7 @@ const mockEvent = {
   keywords: 'подія',
   allowIndexation: false,
   coverImage: { src: 'https://example.com/image.jpg' },
-  publishedAt: '2024-05-01T00:00:00.000Z',
+  publishedAt: '2026-12-09T22:00:00.000Z',
   eventDateTimeStart: '2024-05-10T16:00:00.000Z',
   eventDateTimeEnd: '2024-05-10T18:00:00.000Z',
   ticketUrl: 'https://tickets.example.com',
@@ -167,7 +168,7 @@ describe('EventDetailPage', () => {
     const props = capturedArticleDetailProps!;
     expect(props.lang).toBe('uk');
     expect(props.title).toBe(mockEvent.title);
-    expect(props.date).toBe('01.05.24');
+    expect(props.date).toBe('10.12.26');
     expect(props.blocks).toEqual(mockBlocks);
     expect(props.backPath).toBe('/news?tab=events');
   });
@@ -208,7 +209,6 @@ describe('EventDetailPage', () => {
   it('passes includeUnpublished=true when draftMode is enabled for admin preview', async () => {
     mockedDraftMode.mockResolvedValue({ isEnabled: true });
     mockGetEventBySlug.mockResolvedValue(mockEvent);
-    mockedFormatDate.mockReturnValue('27.11.26');
 
     const jsx = await EventDetailPage({ params: Promise.resolve({ lang: 'uk', slug: 'hidden-event' }) });
     render(jsx);

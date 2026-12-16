@@ -1,3 +1,10 @@
+const publicationDateFormatter = new Intl.DateTimeFormat('uk-UA', {
+  timeZone: 'Europe/Kyiv',
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit'
+});
+
 export type ParsedIsoDate = {
   day: string;
   month: string;
@@ -29,4 +36,12 @@ export const formatIsoDateToDdMmYy = (isoDate: string | null | undefined): strin
 
   const shortYear = parsed.year.slice(-2);
   return `${parsed.day}.${parsed.month}.${shortYear}`;
+};
+
+export const formatPublicationDate = (isoDate: string | null | undefined): string | null => {
+  const trimmed = isoDate?.trim();
+  if (!trimmed) return null;
+
+  const date = new Date(trimmed);
+  return Number.isNaN(date.getTime()) ? null : publicationDateFormatter.format(date);
 };

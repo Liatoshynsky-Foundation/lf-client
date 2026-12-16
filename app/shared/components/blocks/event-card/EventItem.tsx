@@ -12,7 +12,7 @@ import Button from '~/ds-components/button/Button';
 import { styles } from './EventItem.styles';
 
 import { type CropRect } from '~/lib/utils/cropUtils';
-import { formatIsoDateToDdMmYy } from '~/lib/utils/parseIsoDate';
+import { formatPublicationDate } from '~/lib/utils/parseIsoDate';
 import { sxToArray } from '~/lib/utils/sxToArray';
 import CustomLink from '~/shared/components/design-system/all-components/link/CustomLink';
 import { useImageCrop } from '~/shared/hooks/use-image-crop/useImageCrop';
@@ -125,7 +125,7 @@ const EventItem = ({
   const secondaryAction = actions?.[1];
 
   const rootSx: SxProps<Theme> = [styles.root, ...sxToArray(sx)];
-  const formattedPublishedAt = formatIsoDateToDdMmYy(publishedAt) ?? publishedAt;
+  const formattedPublishedAt = formatPublicationDate(publishedAt) ?? publishedAt;
 
   const { containerRef, imgRef, handleImageLoad, croppedImgStyle } = useImageCrop(image.crop);
 
