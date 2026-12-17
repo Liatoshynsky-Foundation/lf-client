@@ -63,6 +63,7 @@ describe('SupportUs page', () => {
   const mockFooterData = {
     contacts: { phone: '+38 067 000 00 00', email: 'test@test.com' }
   };
+  const mockFaqItems: never[] = [];
   const mockProps = {
     params: Promise.resolve({ lang: mockLang })
   };
@@ -71,8 +72,20 @@ describe('SupportUs page', () => {
     jest.clearAllMocks();
 
     (createRootContainer as jest.Mock).mockReturnValue({
-      resolve: jest.fn().mockReturnValue({
-        getFooterData: jest.fn().mockResolvedValue(mockFooterData)
+      resolve: jest.fn((serviceName: string) => {
+        if (serviceName === 'footerService') {
+          return {
+            getFooterData: jest.fn().mockResolvedValue(mockFooterData)
+          };
+        }
+
+        if (serviceName === 'faqService') {
+          return {
+            getFaqItems: jest.fn().mockResolvedValue(mockFaqItems)
+          };
+        }
+
+        throw new Error(`Unexpected dependency: ${serviceName}`);
       })
     });
 
