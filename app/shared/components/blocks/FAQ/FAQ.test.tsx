@@ -15,7 +15,7 @@ const mockCopyLinkModule = jest.requireMock('~/ds-components/copy-link/CopyLink'
 };
 const { setMockIsMobile } = mockCopyLinkModule;
 
-let currentLocale = 'en';
+const currentLocale = 'en';
 
 jest.mock('next-intl', () => ({
   useLocale: () => currentLocale,
@@ -24,9 +24,7 @@ jest.mock('next-intl', () => ({
       title: 'FAQ Title',
       'subtitle.question': 'Have a question?',
       'subtitle.answer': 'Here is the answer',
-      phoneCopiedAlert: 'Phone copied!',
-      'items.refund.title': 'Refund question',
-      'items.refund.content': 'Refund answer'
+      phoneCopiedAlert: 'Phone copied!'
     };
 
     const translate = (key: string) => translations[key] || key;
@@ -102,7 +100,6 @@ const renderFaq = ({
 
 describe('FAQ component', () => {
   beforeEach(() => {
-    currentLocale = 'en';
     setMockIsMobile(false);
     (useBreakpoints as jest.Mock).mockReturnValue({ isMobile: false });
     jest.spyOn(window.navigator.clipboard, 'writeText').mockResolvedValue();
@@ -113,7 +110,7 @@ describe('FAQ component', () => {
     jest.clearAllMocks();
   });
 
-  it('should render the section title, subtitles, and translated FAQ item', () => {
+  it('renders the section title and contact subtitles with database FAQ records', () => {
     renderFaq();
 
     expect(screen.getByText('FAQ Title')).toBeInTheDocument();
