@@ -42,8 +42,9 @@ export default async function SupportUs({ params }: SupportUsProps) {
 
   const container = createRootContainer();
   const footerService = container.resolve('footerService');
+  const faqService = container.resolve('faqService');
 
-  const footerData = await footerService.getFooterData(lang);
+  const [footerData, faqItems] = await Promise.all([footerService.getFooterData(lang), faqService.getFaqItems()]);
 
   const faqData = {
     contacts: {
@@ -62,7 +63,7 @@ export default async function SupportUs({ params }: SupportUsProps) {
     <MainLayout withLines>
       <SupportFoundation />
       <ActionsHelp data={actionsHelpData} />
-      <Faq data={faqData} />
+      <Faq data={faqData} items={faqItems} lang={lang} />
     </MainLayout>
   );
 }
