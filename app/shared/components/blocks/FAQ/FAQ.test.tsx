@@ -1,11 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { JSONContent } from '@tiptap/core';
 import { ComponentType } from 'react';
 
 import Faq from './FAQ';
-import { faqItemKeys } from './FAQ.consts';
 
-import enMessages from '~/i18n/messages/en.json';
-import ukMessages from '~/i18n/messages/uk.json';
+import type { FaqItemDTO } from '~/domain/dto/faq.dto';
 import useBreakpoints from '~/shared/hooks/use-breakpoints/useBreakpoints';
 
 jest.mock('~/shared/hooks/use-breakpoints/useBreakpoints', () => jest.fn());
@@ -16,7 +15,7 @@ const mockCopyLinkModule = jest.requireMock('~/ds-components/copy-link/CopyLink'
 };
 const { setMockIsMobile } = mockCopyLinkModule;
 
-let currentLocale = 'en';
+const currentLocale = 'en';
 
 jest.mock('next-intl', () => ({
   useLocale: () => currentLocale,
@@ -25,9 +24,7 @@ jest.mock('next-intl', () => ({
       title: 'FAQ Title',
       'subtitle.question': 'Have a question?',
       'subtitle.answer': 'Here is the answer',
-      phoneCopiedAlert: 'Phone copied!',
-      'items.refund.title': 'Refund question',
-      'items.refund.content': 'Refund answer'
+      phoneCopiedAlert: 'Phone copied!'
     };
 
     const translate = (key: string) => translations[key] || key;
@@ -73,9 +70,36 @@ const mockFaqData = {
   }
 };
 
+const createDoc = (text: string): JSONContent => ({
+  type: 'doc',
+  content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+});
+
+const mockFaqItems: FaqItemDTO[] = [
+  {
+    id: 'refund',
+    question: { uk: 'Питання про повернення', en: 'Refund question' },
+    answer: { uk: createDoc('Відповідь про повернення'), en: createDoc('Refund answer') }
+  },
+  {
+    id: 'donation',
+    question: { uk: 'Питання про донат', en: 'Donation question' },
+    answer: { uk: createDoc('Відповідь про донат'), en: createDoc('Donation answer') }
+  }
+];
+
+const renderFaq = ({
+  data = mockFaqData,
+  items = mockFaqItems,
+  lang = 'en'
+}: {
+  data?: typeof mockFaqData | { contacts: { phone?: string | null; email?: string | null } };
+  items?: FaqItemDTO[];
+  lang?: 'uk' | 'en';
+} = {}) => render(<Faq data={data} items={items} lang={lang} />);
+
 describe('FAQ component', () => {
   beforeEach(() => {
-    currentLocale = 'en';
     setMockIsMobile(false);
     (useBreakpoints as jest.Mock).mockReturnValue({ isMobile: false });
     jest.spyOn(window.navigator.clipboard, 'writeText').mockResolvedValue();
@@ -86,8 +110,8 @@ describe('FAQ component', () => {
     jest.clearAllMocks();
   });
 
-  it('should render the section title, subtitles, and translated FAQ item', () => {
-    render(<Faq data={mockFaqData} />);
+  it('renders the section title and contact subtitles with database FAQ records', () => {
+    renderFaq();
 
     expect(screen.getByText('FAQ Title')).toBeInTheDocument();
     expect(screen.getByText('Have a question?')).toBeInTheDocument();
@@ -97,7 +121,7 @@ describe('FAQ component', () => {
   });
 
   it('should copy phone when clicking CopyLink', () => {
-    render(<Faq data={mockFaqData} />);
+    renderFaq();
 
     const copyLinks = screen.getAllByTestId('mock-copy-link');
     const phoneCopyLink = copyLinks.find((link) => link.textContent === mockFaqData.contacts.phone);
@@ -110,7 +134,7 @@ describe('FAQ component', () => {
   });
 
   it('should copy email when clicking email CopyLink on desktop', () => {
-    render(<Faq data={mockFaqData} />);
+    renderFaq();
 
     const copyLinks = screen.getAllByTestId('mock-copy-link');
     const emailCopyLink = copyLinks.find((link) => link.textContent === mockFaqData.contacts.email);
@@ -127,7 +151,7 @@ describe('FAQ component', () => {
   it('should use tel: link when on mobile', () => {
     setMockIsMobile(true);
     (useBreakpoints as jest.Mock).mockReturnValue({ isMobile: true });
-    render(<Faq data={mockFaqData} />);
+    renderFaq();
     const phoneLink = screen.getByText(mockFaqData.contacts.phone);
     expect(phoneLink.closest('a')).toHaveAttribute('href', `tel:${mockFaqData.contacts.phone}`);
   });
@@ -135,27 +159,122 @@ describe('FAQ component', () => {
   it('should render email as link on mobile', () => {
     setMockIsMobile(true);
     (useBreakpoints as jest.Mock).mockReturnValue({ isMobile: true });
-    render(<Faq data={mockFaqData} />);
+    renderFaq();
     const emailLink = screen.getByText(mockFaqData.contacts.email).closest('a');
     expect(emailLink).not.toBeNull();
     expect(emailLink).toHaveAttribute('href', `mailto:${mockFaqData.contacts.email}`);
   });
 
-  it('should render only the four FAQ items from the content document in order', () => {
-    render(<Faq data={mockFaqData} />);
+  it('renders complete records in their saved order for the selected language', () => {
+    renderFaq({ data: { contacts: {} } });
 
-    const titles = screen.getAllByText(/^(Refund question|items\.\w+\.title)$/).map((element) => element.textContent);
-
-    expect(titles).toEqual([
+    expect(screen.getAllByRole('button').map((button) => button.textContent?.trim())).toEqual([
       'Refund question',
-      'items.usage.title',
-      'items.waysToDonate.title',
-      'items.cardSafety.title'
+      'Donation question'
     ]);
   });
 
-  it('hides empty contact details while keeping the FAQ visible', () => {
-    render(<Faq data={{ contacts: { phone: '  ', email: null } }} />);
+  it.each([
+    ['uk', 'Питання тільки українською', 'Відповідь українською', 'Donation question', 'Порожній абзац'],
+    ['en', 'Donation question', 'Donation answer', 'Питання тільки українською', 'Empty paragraph question']
+  ] as const)(
+    'filters questions and answers using only %s content',
+    (lang, expectedQuestion, expectedAnswer, hiddenQuestion, emptyParagraphQuestion) => {
+      const items: FaqItemDTO[] = [
+        {
+          id: 'uk-only',
+          question: { uk: 'Питання тільки українською', en: '' },
+          answer: { uk: createDoc('Відповідь українською'), en: createDoc('') }
+        },
+        {
+          id: 'en-only',
+          question: { uk: '  \n ', en: 'Donation question' },
+          answer: { uk: createDoc('   '), en: createDoc('Donation answer') }
+        },
+        {
+          id: 'empty-paragraphs',
+          question: { uk: 'Порожній абзац', en: 'Empty paragraph question' },
+          answer: {
+            uk: { type: 'doc', content: [{ type: 'paragraph' }] },
+            en: { type: 'doc', content: [{ type: 'paragraph' }] }
+          }
+        },
+        ...mockFaqItems.slice(0, 1)
+      ];
+
+      renderFaq({ data: { contacts: {} }, items, lang });
+
+      expect(screen.getByText(expectedQuestion)).toBeInTheDocument();
+      expect(screen.getByText(expectedAnswer)).toBeInTheDocument();
+      expect(screen.queryByText(hiddenQuestion)).not.toBeInTheDocument();
+      expect(screen.queryByText(emptyParagraphQuestion)).not.toBeInTheDocument();
+    }
+  );
+
+  it('hides empty FAQ and heading but keeps populated contacts', () => {
+    const incompleteItem: FaqItemDTO = {
+      id: 'empty',
+      question: { uk: 'Question', en: 'Question' },
+      answer: { uk: createDoc(''), en: createDoc('   ') }
+    };
+
+    renderFaq({ items: [incompleteItem] });
+
+    expect(screen.queryByTestId('Faq-titleContainer')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Question/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId('Faq-question')).toBeInTheDocument();
+  });
+
+  it('hides the entire section when FAQ and contacts are empty', () => {
+    renderFaq({ data: { contacts: {} }, items: [] });
+
+    expect(screen.queryByTestId('Faq')).not.toBeInTheDocument();
+    expect(screen.queryByText('FAQ Title')).not.toBeInTheDocument();
+  });
+
+  it('preserves question line breaks and answer paragraphs, links, and formatting', () => {
+    const question = 'How do I donate?\nWhat payment methods can I use?';
+    const formattedAnswer: JSONContent = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Read ' },
+            {
+              type: 'text',
+              text: 'the payment instructions',
+              marks: [{ type: 'bold' }, { type: 'link', attrs: { href: 'https://example.com/donate' } }]
+            }
+          ]
+        },
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'You can also contact us.' }]
+        }
+      ]
+    };
+    const item: FaqItemDTO = {
+      id: 'formatted',
+      question: { uk: question, en: question },
+      answer: { uk: formattedAnswer, en: formattedAnswer }
+    };
+
+    renderFaq({ data: { contacts: {} }, items: [item] });
+
+    const questionToggle = screen.getByRole('button');
+    expect(questionToggle.textContent).toBe(question);
+
+    fireEvent.click(questionToggle);
+
+    const link = screen.getByRole('link', { name: 'the payment instructions' });
+    expect(link).toHaveAttribute('href', 'https://example.com/donate');
+    expect(link.querySelector('strong')).toHaveTextContent('the payment instructions');
+    expect(screen.getByText('You can also contact us.')).toBeVisible();
+  });
+
+  it('hides empty contact details while keeping valid FAQ items visible', () => {
+    renderFaq({ data: { contacts: { phone: '  ', email: null } } });
 
     expect(screen.queryByTestId('Faq-question')).not.toBeInTheDocument();
     expect(screen.queryByTestId('Faq-phoneLink')).not.toBeInTheDocument();
@@ -166,21 +285,9 @@ describe('FAQ component', () => {
   });
 
   it('hides only an empty contact when another is populated', () => {
-    render(<Faq data={{ contacts: { phone: '', email: mockFaqData.contacts.email } }} />);
+    renderFaq({ data: { contacts: { phone: '', email: mockFaqData.contacts.email } } });
 
     expect(screen.queryByTestId('Faq-phoneLink')).not.toBeInTheDocument();
     expect(screen.getByTestId('Faq-emailLink')).toBeInTheDocument();
-  });
-});
-
-describe('FAQ translations', () => {
-  it.each([
-    ['uk', ukMessages],
-    ['en', enMessages]
-  ])('has a title for every FAQ item in %s', (_, messages) => {
-    const items = messages.supportUs.faq.items as Record<string, { title: string }>;
-
-    expect(Object.keys(items)).toEqual([...faqItemKeys]);
-    faqItemKeys.forEach((key) => expect(items[key].title).toBeTruthy());
   });
 });

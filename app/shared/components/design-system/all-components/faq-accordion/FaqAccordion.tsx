@@ -1,6 +1,7 @@
 'use client';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
+import React, { useId, useState } from 'react';
 
 import { SvgImage } from '~/shared/components/svg-image/SvgImage';
 
@@ -11,6 +12,9 @@ export interface FaqAccordionProps {
 
 export const FaqAccordion: React.FC<FaqAccordionProps> = ({ title, content }) => {
   const [expanded, setExpanded] = useState(false);
+  const accordionId = useId();
+  const summaryId = `Faq-header-${accordionId}`;
+  const panelId = `Faq-content-${accordionId}`;
 
   const handleToggle = () => {
     setExpanded((prev: boolean) => !prev);
@@ -24,7 +28,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ title, content }) =>
             <Box className="default-icon">
               <SvgImage
                 src={expanded ? '/icons/circle-minus.svg' : '/icons/circle-plus.svg'}
-                alt="toggle icon"
+                alt=""
                 width={28}
                 height={28}
               />
@@ -32,13 +36,13 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ title, content }) =>
 
             {!expanded && (
               <Box className="hover-icon" sx={{ position: 'absolute', top: 0, left: 0, display: 'none' }}>
-                <SvgImage src="/icons/circle-plus-black.svg" alt="toggle icon" width={28} height={28} />
+                <SvgImage src="/icons/circle-plus-black.svg" alt="" width={28} height={28} />
               </Box>
             )}
           </Box>
         }
-        aria-controls="Faq-content"
-        id="Faq-header"
+        aria-controls={panelId}
+        id={summaryId}
         sx={{
           '&:hover .default-icon': {
             display: expanded ? 'block' : 'none'
@@ -48,10 +52,12 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ title, content }) =>
           }
         }}
       >
-        <Typography variant="customSemiBold18">{title}</Typography>
+        <Typography variant="customSemiBold18" sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere', minWidth: 0 }}>
+          {title}
+        </Typography>
       </AccordionSummary>
-      <AccordionDetails>
-        <Typography variant="customMedium18" component="div">
+      <AccordionDetails aria-labelledby={summaryId}>
+        <Typography variant="customMedium18" component="div" sx={{ overflowWrap: 'anywhere' }}>
           {content}
         </Typography>
       </AccordionDetails>

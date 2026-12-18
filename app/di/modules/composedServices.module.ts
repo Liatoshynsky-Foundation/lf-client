@@ -3,6 +3,7 @@ import { asFunction, AwilixContainer } from 'awilix';
 import { createArtistryService } from '~/services/artistry/artistry.service';
 import { createAudioPlayerService } from '~/services/audio-player/audioPlayerService';
 import { createEventService } from '~/services/events/eventService';
+import { createFaqService } from '~/services/faq/faqService';
 import { createFooterService } from '~/services/footer/footerService';
 import { createFundsService } from '~/services/funds/fundsService';
 import { createHeaderService } from '~/services/header/headerService';
@@ -15,6 +16,7 @@ import { createResearchWorksService } from '~/services/research-works/researchWo
 export type ComposedServicesModule = {
   headerService: ReturnType<typeof createHeaderService>;
   footerService: ReturnType<typeof createFooterService>;
+  faqService: ReturnType<typeof createFaqService>;
   artistryService: ReturnType<typeof createArtistryService>;
   researchService: ReturnType<typeof createResearchWorksService>;
   pagesDataService: ReturnType<typeof createPagesDataService>;
@@ -32,6 +34,8 @@ export const registerComposedServicesFor = (container: AwilixContainer) => {
     headerService: asFunction(createHeaderService).scoped(),
 
     footerService: asFunction(createFooterService).scoped(),
+
+    faqService: asFunction(createFaqService).scoped(),
 
     artistryService: asFunction(createArtistryService).scoped(),
 

@@ -3,6 +3,7 @@ import { asFunction, AwilixContainer } from 'awilix';
 import newCompositionsRepo from '~/infrastructure/repositories/artistry/compositions.repository';
 import newAssetRepository from '~/infrastructure/repositories/assets/asset.repository';
 import newEventRepository from '~/infrastructure/repositories/events/event.repository';
+import newFaqRepository from '~/infrastructure/repositories/faq/faq.repository';
 import newFoundationInfoRepo from '~/infrastructure/repositories/foundation-info/foundationInfo.repository';
 import newFundsRepository from '~/infrastructure/repositories/funds/funds.repository';
 import newMediaMentionRepository from '~/infrastructure/repositories/media-mentions/mediaMention.repository';
@@ -23,6 +24,7 @@ export type RepositoriesModule = {
   newsRepository: ReturnType<typeof newNewsRepository>;
   mediaMentionRepository: ReturnType<typeof newMediaMentionRepository>;
   eventRepository: ReturnType<typeof newEventRepository>;
+  faqRepository: ReturnType<typeof newFaqRepository>;
   donationOrderRepository: ReturnType<typeof newDonationOrderRepository>;
   assetRepository: ReturnType<typeof newAssetRepository>;
   paymentDetailsRepository: ReturnType<typeof newPaymentDetailsRepository>;
@@ -39,6 +41,7 @@ export const registerRepositoriesFor = (container: AwilixContainer) => {
     newsRepository: asFunction(newNewsRepository).scoped(),
     mediaMentionRepository: asFunction(newMediaMentionRepository).scoped(),
     eventRepository: asFunction(newEventRepository).scoped(),
+    faqRepository: asFunction(newFaqRepository).scoped(),
     donationOrderRepository: asFunction(newDonationOrderRepository).scoped(),
     assetRepository: asFunction(newAssetRepository).scoped(),
     paymentDetailsRepository: asFunction(newPaymentDetailsRepository).scoped()
