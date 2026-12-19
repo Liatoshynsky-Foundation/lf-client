@@ -13,6 +13,7 @@ interface PartnerGridProps {
 }
 
 jest.mock('next-intl', () => ({
+  useLocale: () => 'uk',
   useTranslations: () => (key: string) => {
     const translations: Record<string, string> = {
       title: 'Our Partners',

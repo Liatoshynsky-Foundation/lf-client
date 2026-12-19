@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import ContentBlock from '~/ds-components/content-block/ContentBlock';
 
@@ -9,13 +9,14 @@ import { styles } from './OurPartners.styles';
 import PartnerGrid from './partner-grid/PartnerGrid';
 import { generateLayouts, gridConfigs, patterns } from './partnerLayouts';
 
-import { partnersMock } from '~/shared/constants/partners.data';
+import { localizePartners, partnersMock } from '~/shared/constants/partners.data';
 import { commonSx } from '~/shared/styles/commonSx';
 
 export default function OurPartners() {
   const t = useTranslations('collaboration.ourPartners');
+  const locale = useLocale();
 
-  const partners = partnersMock;
+  const partners = localizePartners(partnersMock, locale);
 
   const layouts = generateLayouts(partners, patterns);
 

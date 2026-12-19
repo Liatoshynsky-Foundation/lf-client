@@ -1,16 +1,23 @@
+import type { Locale } from 'next-intl';
+
 export interface Partner {
   id: string;
   name: string;
   img: string;
+  imgEn?: string;
   link: string;
 }
 
-const createPartner = (id: string, name: string, img: string, link: string): Partner => ({
+const createPartner = (id: string, name: string, img: string, link: string, imgEn?: string): Partner => ({
   id,
   name,
   img: `/images/partners/${img}`,
+  ...(imgEn && { imgEn: `/images/partners/${imgEn}` }),
   link
 });
+
+export const localizePartners = (partners: Partner[], locale: Locale): Partner[] =>
+  partners.map((partner) => (locale === 'en' && partner.imgEn ? { ...partner, img: partner.imgEn } : partner));
 
 export const partnersMock: Partner[] = [
   createPartner('musicHouse', 'Національний будинок музики', 'national-music-house.png', 'https://nhm.com.ua/'),
@@ -58,7 +65,7 @@ export const partnersMock: Partner[] = [
     'ucmFoundation',
     'Фундація української класичної музики',
     'ucm-foundation.png',
-    'https://www.facebook.com/ucmfoundation/'
+    'https://ucmfmerch.com/collections/лятошинський'
   ),
   createPartner(
     'laboratoria',
@@ -78,5 +85,18 @@ export const partnersMock: Partner[] = [
     'Національний центр «Український Дім»',
     'ukrainian-house.png',
     'https://www.facebook.com/share/p/19oEzAwbid/'
+  ),
+  createPartner(
+    'principleOfHope',
+    'Principle of Hope',
+    'principle-of-hope-uk.svg',
+    'https://www.facebook.com/principleofhope',
+    'principle-of-hope-en.svg'
+  ),
+  createPartner(
+    'billaudot',
+    'Éditions Billaudot',
+    'billaudot.svg',
+    'https://www.billaudot.com/borys-lyatoshynsky-7.html'
   )
 ];
