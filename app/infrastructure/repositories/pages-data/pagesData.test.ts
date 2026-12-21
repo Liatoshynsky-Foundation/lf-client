@@ -12,7 +12,7 @@ jest.mock('~/infrastructure/db/connect', () => ({
 
 jest.mock('~/infrastructure/models/pages/pages', () => ({
   __esModule: true,
-  default: { findOne: jest.fn() }
+  default: { findOne: jest.fn(), find: jest.fn() }
 }));
 
 jest.mock('~/infrastructure/models/pages/draftPages.model', () => ({
@@ -36,6 +36,18 @@ describe('pagesDataRepository', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('loads only slugs and indexation settings from published pages in one query', async () => {
+    const pages = [{ slug, allowIndexation: { uk: true, en: false } }];
+    (PageModel.find as jest.Mock).mockReturnValue({ lean: () => ({ exec: async () => pages }) });
+
+    await expect(pagesDataRepository.getPublishedIndexation()).resolves.toEqual(pages);
+    expect(PageModel.find).toHaveBeenCalledTimes(1);
+    expect(PageModel.find).toHaveBeenCalledWith(
+      { status: PageStatus.Published },
+      { _id: 0, slug: 1, allowIndexation: 1 }
+    );
   });
 
   it('should return parsed published page when found and valid', async () => {

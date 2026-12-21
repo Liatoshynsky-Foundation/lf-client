@@ -22,6 +22,7 @@ jest.mock('~/utils/createSeoMeta', () => ({
 
 jest.mock('~/shared/components/constants/routes', () => ({
   ROUTES: {
+    ABOUT_US: '/about-us',
     PRIVACY_POLICY: '/privacy-policy',
     HOME: '/'
   }
