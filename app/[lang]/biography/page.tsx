@@ -16,6 +16,7 @@ import { createSeoMeta } from '~/lib/utils/createSeoMeta';
 import { ErrorPageFactory } from '~/lib/utils/errorPageFactory';
 import { resolvePageData } from '~/services/pages-data/resolvePageData';
 import { HeroSection } from '~/shared/components/blocks/HeroSection/HeroSection';
+import { ComposerJsonLd } from '~/shared/components/composer-json-ld/ComposerJsonLd';
 import { ROUTES } from '~/shared/components/constants/routes';
 
 export async function generateMetadata({ params }: Language): Promise<Metadata> {
@@ -58,6 +59,7 @@ export default async function Biography({ params }: Readonly<Language>): Promise
 
   return (
     <MainLayout withLines>
+      <ComposerJsonLd lang={lang} />
       {blocks.heroSection && <HeroSection data={blocks.heroSection} years={years} />}
       {blocks.biographyContent && <BiographyContent data={blocks.biographyContent} />}
       <div id="timeline-hide-sentinel" style={{ height: '1px' }} />

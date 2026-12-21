@@ -55,6 +55,7 @@ import MainLayout from '~/layouts/main-layout/MainLayout';
 import { ErrorPageFactory } from '~/lib/utils/errorPageFactory';
 import { resolvePageData } from '~/services/pages-data/resolvePageData';
 import { IntroAnimation } from '~/shared/components/blocks/home-page-hero/animation';
+import { ComposerJsonLd } from '~/shared/components/composer-json-ld/ComposerJsonLd';
 import { ROUTES } from '~/shared/components/constants/routes';
 
 export async function generateMetadata({ params }: Language): Promise<Metadata> {
@@ -160,6 +161,7 @@ export default async function Home({ params }: Readonly<Language>) {
 
   return (
     <MainLayout>
+      <ComposerJsonLd lang={lang} />
       {blocks.HeroSection && (
         <IntroAnimation>
           <HeroSection
