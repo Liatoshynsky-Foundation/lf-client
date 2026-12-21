@@ -8,6 +8,7 @@ import {
 } from '../__mocks__/runCommonPageTests';
 import Home, { generateMetadata } from './page';
 
+import { createSeoMeta } from '~/lib/utils/createSeoMeta';
 import { resolvePageData } from '~/services/pages-data/resolvePageData';
 
 jest.mock('next-intl/server', () => ({
@@ -77,7 +78,22 @@ describe('AbousUs page', () => {
       value: null
     });
 
-    await testGeneratePageMetadata(generateMetadata, 'meta.pages.aboutUs', '/');
+    await testGeneratePageMetadata(generateMetadata, 'meta.pages.aboutUs', '/about-us');
+  });
+
+  it.each(['uk', 'en'] as const)('uses the localized About Us canonical for %s', async (lang) => {
+    (resolvePageData as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      value: { canonicalUrl: 'https://client.liatoshynsky.com/uk/about-us' }
+    });
+    const canonical = `https://liatoshynsky.com/${lang}/about-us`;
+    (createSeoMeta as jest.Mock).mockImplementationOnce(({ locale, url }) => ({
+      alternates: { canonical: `https://liatoshynsky.com/${locale}${url}` }
+    }));
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({}) });
+
+    expect(metadata.alternates?.canonical).toBe(canonical);
   });
 
   it('should fallback to default metadata when resolvePageData returns an error', async () => {

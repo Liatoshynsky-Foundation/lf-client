@@ -22,8 +22,21 @@ const getBySlugAndIdFactory =
     return PageZodSchema.parse(page);
   };
 
+type PageIndexation = {
+  slug: string;
+  allowIndexation?: { en?: boolean; uk?: boolean };
+};
+
+async function getPublishedIndexation() {
+  await dbConnect();
+  return PageModel.find({ status: PageStatus.Published }, { _id: 0, slug: 1, allowIndexation: 1 })
+    .lean<PageIndexation[]>()
+    .exec();
+}
+
 function newPagesDataRepo() {
   return {
+    getPublishedIndexation,
     getBySlug: getBySlugFactory(PageModel, PageStatus.Published),
     getDraftBySlugAndId: getBySlugAndIdFactory(DraftPageModel, PageStatus.Draft)
   };

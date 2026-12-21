@@ -23,14 +23,15 @@ import PageBuilder from '~/shared/components/page-builder/PageBuilder';
 export async function generateMetadata({ params, searchParams }: LocalizedPageProps): Promise<Metadata> {
   return getPageMetadata(params, {
     pageTranslationKey: 'meta.pages.aboutUs',
-    pageRoute: ROUTES.HOME,
+    pageRoute: ROUTES.ABOUT_US,
     fetchPageMetaData: async () => {
       const { lang } = await params;
       const query = await searchParams;
       const pageResult = await resolvePageData('about-us', lang, getDraftId(query));
 
       if (isError(pageResult)) return null;
-      return UnwrapResult(pageResult);
+      // Keep each language version self-canonical even if the CMS supplies a shared URL.
+      return { ...UnwrapResult(pageResult), canonicalUrl: undefined };
     }
   });
 }
