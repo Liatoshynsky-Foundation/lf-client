@@ -10,7 +10,6 @@ import WhatWeDo from '~/components/blocks/what-we-do/WhatWeDo';
 
 import { AboutUsPage } from '~/types/page/pagesBase.type';
 import { LocalizedPageProps } from '~/types/types/language';
-import { isError, UnwrapResult } from '~/types/types/result';
 
 import { getDraftId } from '~/lib/utils/getDraftId';
 import { getPageMetadata } from '~/lib/utils/getPageMetadata';
@@ -29,9 +28,9 @@ export async function generateMetadata({ params, searchParams }: LocalizedPagePr
       const query = await searchParams;
       const pageResult = await resolvePageData('about-us', lang, getDraftId(query));
 
-      if (isError(pageResult)) return null;
+      if (!pageResult.ok) return null;
       // Keep each language version self-canonical even if the CMS supplies a shared URL.
-      return { ...UnwrapResult(pageResult), canonicalUrl: undefined };
+      return { ...pageResult.value, canonicalUrl: undefined };
     }
   });
 }
