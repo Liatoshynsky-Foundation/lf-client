@@ -8,7 +8,7 @@ import ButtonContentBlock from '../terms-of-use/terms-content/button-content-blo
 import { styles } from './CooperationSection.styles';
 import { TipTapDoc } from '~/types/types/tiptap.types';
 
-import type { Partner } from '~/shared/constants/partners.data';
+import { localizePartners, type Partner } from '~/shared/constants/partners.data';
 
 interface Props {
   title: {
@@ -66,7 +66,11 @@ const CooperationSection: React.FC<Props> = ({ title, textContent, buttonText, b
         link={buttonLink}
       />
 
-      <OurPartnersSlider partners={partners ?? []} autoScroll={true} autoScrollInterval={3000} />
+      <OurPartnersSlider
+        partners={localizePartners(partners ?? [], locale)}
+        autoScroll={true}
+        autoScrollInterval={3000}
+      />
     </Box>
   );
 };
