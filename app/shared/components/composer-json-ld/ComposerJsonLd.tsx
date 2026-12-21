@@ -4,7 +4,7 @@ interface ComposerJsonLdProps {
   lang: Locale;
 }
 
-export function ComposerJsonLd({ lang }: ComposerJsonLdProps) {
+export function ComposerJsonLd({ lang }: Readonly<ComposerJsonLdProps>) {
   const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
