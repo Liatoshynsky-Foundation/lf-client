@@ -4,6 +4,7 @@ import type { JSONContent } from '@tiptap/react';
 import React from 'react';
 
 import PaymentDetailsContent, { toPlainText } from './PaymentDetailsContent';
+import { styles } from './PaymentDetailsContent.styles';
 
 jest.mock('~/ds-components/copy-link/CopyLink', () => ({
   __esModule: true,
@@ -22,6 +23,10 @@ const text = (value: string, marks: { type: string; attrs?: Record<string, unkno
 });
 
 describe('PaymentDetailsContent', () => {
+  it('uses the design width for table labels on tablet and desktop', () => {
+    expect(styles.label.width).toEqual({ xs: '100%', sm: '204px' });
+  });
+
   it('renders paragraphs with bold, italic and underline formatting', () => {
     render(
       <PaymentDetailsContent
