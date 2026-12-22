@@ -45,7 +45,7 @@ export const styles = {
 
   label: {
     ...cell,
-    width: { xs: '100%', sm: '115px' },
+    width: { xs: '100%', sm: '204px' },
     flexShrink: 0,
     color: 'brown.500',
     fontWeight: 'inherit'
