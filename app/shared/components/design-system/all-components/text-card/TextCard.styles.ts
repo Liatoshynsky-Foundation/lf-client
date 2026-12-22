@@ -13,7 +13,7 @@ export const styles = {
     left: '50%',
     width: '402px',
     height: '337px',
-    backgroundColor: 'background.default',
+    backgroundColor: 'brown.100',
     transform: 'translate(-50%, -50%) rotate(-2deg)'
   },
   content: {
