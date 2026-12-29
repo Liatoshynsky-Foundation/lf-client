@@ -80,6 +80,34 @@ describe('CookieModalWrapper', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it.each(['uk', 'en'])('keeps consent when switching away from %s and back to a cached layout', (locale) => {
+    const page = (lang: string, consent: { analytics: boolean } | null) => (
+      <CookieModalWrapper key={lang} trackingId="" gtmId="" consent_cookie={consent} />
+    );
+    const { rerender } = render(page(locale, null));
+    fireEvent.click(screen.getByText('Accept All'));
+
+    rerender(page(locale === 'uk' ? 'en' : 'uk', { analytics: true }));
+    expect(screen.queryByText('Mocked CookieModal')).not.toBeInTheDocument();
+
+    rerender(page(locale, null));
+    expect(screen.queryByText('Mocked CookieModal')).not.toBeInTheDocument();
+    expect(screen.getByText(/analytics:true/)).toBeInTheDocument();
+  });
+
+  it('respects a saved refusal when the cached layout has no consent', () => {
+    document.cookie = 'cookie_consent={"analytics":false}; path=/';
+    render(<CookieModalWrapper trackingId="" gtmId="" consent_cookie={null} />);
+    expect(screen.queryByText('Mocked CookieModal')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Mocked ConsentScript/)).not.toBeInTheDocument();
+  });
+
+  it('asks again when the saved consent is malformed', () => {
+    document.cookie = 'cookie_consent=invalid; path=/';
+    render(<CookieModalWrapper trackingId="" gtmId="" consent_cookie={null} />);
+    expect(screen.getByText('Mocked CookieModal')).toBeInTheDocument();
+  });
+
   describe('without consent_cookie (fresh user)', () => {
     beforeEach(() => {
       document.cookie = 'cookie_consent=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
@@ -103,6 +131,7 @@ describe('CookieModalWrapper', () => {
     it('should set granted cookie when Accept All is clicked', () => {
       fireEvent.click(screen.getByText('Accept All'));
       expectCookieSet('granted');
+      expect(screen.getByText(/analytics:true/)).toBeInTheDocument();
       expect(screen.queryByText('Mocked CookieModal')).not.toBeInTheDocument();
     });
 

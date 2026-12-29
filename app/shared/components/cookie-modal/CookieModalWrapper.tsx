@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import ConsentScript from '../google-tracking/ConsentScript';
 import { CookieModal } from './modal/CookieModal';
@@ -12,22 +12,41 @@ type ConsentProps = Readonly<{
   consent_cookie: Cookies | null;
 }>;
 
-const CookieModalWrapper = ({ trackingId, gtmId, consent_cookie }: ConsentProps) => {
-  const [open, setOpen] = useState(true);
-  const [openPreferences, setOpenPreferences] = useState(false);
-  const [collectAnalytics, setCollectAnalytics] = useState(true);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(consent_cookie?.analytics ?? false);
-  const hasUserDecision = consent_cookie !== null;
-  if (analyticsEnabled) {
-    return <ConsentScript trackingId={trackingId} gtmId={gtmId} consent_cookie={consent_cookie} />;
-  }
-  if (hasUserDecision && !analyticsEnabled) {
+const readConsent = (): Cookies | null => {
+  const raw = document.cookie
+    .split(';')
+    .find((cookie) => cookie.trim().startsWith('cookie_consent='))
+    ?.split('=')[1];
+  if (!raw) return null;
+
+  try {
+    const consent = JSON.parse(raw);
+    return typeof consent?.analytics === 'boolean' ? consent : null;
+  } catch {
     return null;
   }
+};
+
+const CookieModalWrapper = ({ trackingId, gtmId, consent_cookie }: ConsentProps) => {
+  const [open, setOpen] = useState(false);
+  const [openPreferences, setOpenPreferences] = useState(false);
+  const [collectAnalytics, setCollectAnalytics] = useState(true);
+  const [consent, setConsent] = useState(consent_cookie);
+
+  useEffect(() => {
+    // A cached locale layout can predate the visitor's decision.
+    const savedConsent = consent_cookie ?? readConsent();
+    setConsent(savedConsent);
+    setOpen(savedConsent === null);
+  }, [consent_cookie]);
+
+  if (consent?.analytics) {
+    return <ConsentScript trackingId={trackingId} gtmId={gtmId} consent_cookie={consent} />;
+  }
+  if (consent) return null;
+
   const setCookies = (analytics: boolean) => {
-    if (analytics) {
-      setAnalyticsEnabled(true);
-    }
+    setConsent({ analytics });
     document.cookie = `cookie_consent=${JSON.stringify({ analytics })}; path=/; max-age=31536000`;
   };
 
